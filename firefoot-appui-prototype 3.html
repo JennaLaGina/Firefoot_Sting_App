@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jabra — Firefoot BYOD AppUI Prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: #0a0f18;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 16px 48px;
+}
+
+/* ── Control bar ── */
+.ctrl {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: #141e30; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px;
+  padding: 10px 18px; margin-bottom: 18px; width: 100%; max-width: 1160px;
+}
+.clbl { font-size: 10px; font-weight: 700; letter-spacing: .8px; color: #3d5070; text-transform: uppercase; }
+.cgrp { display: flex; gap: 3px; }
+.seg {
+  font-size: 11px; padding: 5px 14px; border-radius: 5px;
+  border: 1px solid rgba(255,255,255,0.08); background: transparent;
+  color: #4a5a78; cursor: pointer; font-family: inherit; transition: all .15s;
+}
+.seg:hover { color: #8b98b0; background: rgba(255,255,255,0.04); }
+.seg.on { background: #c8dc28; border-color: #c8dc28; color: #141e0a; font-weight: 700; }
+.csep { width: 1px; height: 16px; background: rgba(255,255,255,0.06); margin: 0 2px; }
+.spill {
+  margin-left: auto; font-size: 10px; color: #3d5070;
+  border: 1px solid rgba(255,255,255,0.05); padding: 4px 11px;
+  border-radius: 20px; white-space: nowrap;
+}
+
+/* ── Panels grid ── */
+.panels { display: grid; gap: 16px; width: 100%; max-width: 1160px; transition: all .25s; }
+.panels.paired { grid-template-columns: 1fr 1fr; }
+.panels.vbonly { grid-template-columns: minmax(0, 780px); justify-content: center; }
+
+/* ── Single panel ── */
+.panel {
+  background: #0f1722; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.07);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.phead {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; background: #0c1420;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.ptitle {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 10px; font-weight: 700; letter-spacing: .8px;
+  color: #3d5070; text-transform: uppercase;
+}
+.ptitle i { font-size: 13px; }
+.ptabs { display: flex; gap: 3px; }
+.ptab {
+  font-size: 10px; padding: 4px 11px; border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.07); background: transparent;
+  color: #3d5070; cursor: pointer; font-family: inherit; transition: all .12s;
+}
+.ptab:hover { color: #8b98b0; }
+.ptab.on { background: rgba(200,220,40,0.09); border-color: rgba(200,220,40,0.22); color: #c8dc28; }
+.panel-body { flex: 1; }
+
+/* ── AppUI shell ── */
+.aui {
+  display: flex; height: 400px;
+  background: #252e42;
+  animation: fadeIn .18s ease;
+}
+.panels.paired .aui { height: 390px; }
+.panels.vbonly .aui { height: 480px; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
+
+/* AppUI sidebar */
+.aui-sb {
+  background: #1b2438;
+  display: flex; flex-direction: column;
+  border-right: 1px solid rgba(255,255,255,0.05);
+  padding: 4px 0 10px;
+}
+.panels.paired .aui-sb { width: 160px; min-width: 160px; }
+.panels.vbonly .aui-sb { width: 200px; min-width: 200px; }
+.aui-logo {
+  padding: 12px 16px 14px;
+  font-size: 18px; font-weight: 800; color: white; letter-spacing: -.3px;
+}
+.aui-nav {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px 6px 8px;
+  font-size: 12px; color: #6b7a96; cursor: default; user-select: none;
+}
+.panels.vbonly .aui-nav { font-size: 13px; padding: 8px 12px 8px 10px; }
+.aui-nav.active { color: #e8eaf0; }
+.aui-ico {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.panels.vbonly .aui-ico { width: 34px; height: 34px; }
+.aui-nav.active .aui-ico { background: #c89500; }
+.aui-ico i { font-size: 14px; }
+.panels.vbonly .aui-ico i { font-size: 16px; }
+.aui-sp { flex: 1; }
+.aui-logout {
+  margin: 0 10px; padding: 7px 0; text-align: center;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 20px; font-size: 11px; color: #7a8aaa; cursor: default;
+}
+
+/* AppUI main content */
+.aui-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.aui-ttl {
+  font-size: 28px; font-weight: 200; color: white; letter-spacing: -.3px;
+  padding: 16px 22px 12px;
+}
+.panels.vbonly .aui-ttl { font-size: 36px; padding: 20px 28px 14px; }
+.aui-tabs {
+  display: flex; border-bottom: 1px solid rgba(255,255,255,0.07);
+  padding: 0 22px;
+}
+.panels.vbonly .aui-tabs { padding: 0 28px; }
+.aui-tab {
+  font-size: 11px; font-weight: 500; color: #6b7a96;
+  padding: 9px 12px 8px; cursor: default;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+}
+.panels.vbonly .aui-tab { font-size: 12px; padding: 11px 14px 10px; }
+.aui-tab.active { color: #c89500; border-bottom-color: #c89500; }
+.aui-body {
+  flex: 1; overflow-y: auto; padding: 18px 22px;
+}
+.panels.vbonly .aui-body { padding: 22px 28px; }
+.aui-body::-webkit-scrollbar { width: 3px; }
+.aui-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+
+/* Settings elements */
+.srow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sh { font-size: 13px; font-weight: 700; color: #dde0ea; margin-bottom: 4px; }
+.panels.vbonly .sh { font-size: 14px; }
+.ss { font-size: 11px; color: #6b7a96; line-height: 1.55; }
+.panels.vbonly .ss { font-size: 12px; }
+.bdg-g {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; padding: 5px 10px; border-radius: 5px; flex-shrink: 0;
+  border: 1px solid rgba(74,222,128,0.35); color: #4ade80;
+  background: rgba(74,222,128,0.05);
+}
+.bdg-r {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; padding: 5px 10px; border-radius: 5px; flex-shrink: 0;
+  background: #c0392b; color: white; border: none;
+}
+.bdg-g i, .bdg-r i { font-size: 11px; }
+.div { height: 1px; background: rgba(255,255,255,0.06); margin: 14px 0; }
+.ds-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ds-cur {
+  font-size: 11px; font-weight: 700; color: #9aa0b4;
+  display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding-top: 1px;
+}
+.panels.vbonly .ds-cur { font-size: 12px; }
+.ds-cur i { font-size: 11px; }
+.rlist { display: flex; flex-direction: column; margin-top: 12px; }
+.ri {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 0; font-size: 12px; font-weight: 700; color: #bec8d8;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.panels.vbonly .ri { font-size: 13px; padding: 11px 0; }
+.ri:last-child { border-bottom: none; }
+.rc {
+  width: 17px; height: 17px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  position: relative; flex-shrink: 0;
+}
+.panels.vbonly .rc { width: 19px; height: 19px; }
+.rc.sel { border-color: rgba(255,255,255,0.7); }
+.rc.sel::after {
+  content: ''; position: absolute; border-radius: 50%;
+  background: white; width: 7px; height: 7px; top: 3px; left: 3px;
+}
+.panels.vbonly .rc.sel::after { width: 9px; height: 9px; }
+
+/* ── Device screen views ── */
+.dscr { width: 100%; overflow: hidden; animation: fadeIn .18s ease; }
+.panels.paired .dscr { height: 390px; }
+.panels.vbonly .dscr { height: 480px; }
+
+/* Default Jabra BYOD screen */
+.scr-byod {
+  background: #1d2a3c; width: 100%; height: 100%;
+  display: flex; flex-direction: column; padding: 5% 6%;
+  position: relative; overflow: hidden;
+}
+
+/* Cable guide screen */
+.scr-cable {
+  background: #1b2336; width: 100%; height: 100%;
+  display: flex; position: relative; overflow: hidden;
+}
+.sc-left {
+  width: 44%; display: flex; flex-direction: column;
+  padding: 7% 4% 12% 6%; justify-content: center;
+}
+.sc-right {
+  flex: 1; display: flex; align-items: center; justify-content: center; padding: 3%;
+}
+.c-rm { font-size: 12px; color: rgba(255,255,255,0.55); margin-bottom: 18px; }
+.c-txt { font-size: 12px; color: rgba(255,255,255,0.82); line-height: 1.65; margin-bottom: 14px; }
+.c-btns { position: absolute; bottom: 5%; right: 4%; display: flex; gap: 8px; }
+.panels.vbonly .c-rm { font-size: 14px; }
+.panels.vbonly .c-txt { font-size: 14px; }
+.cbtn { padding: 6px 16px; border-radius: 20px; font-size: 11px; cursor: default; font-family: inherit; }
+.cbtn.sec { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: #aab0be; }
+.cbtn.pri { background: white; border: none; color: #1b2336; font-weight: 700; }
+.panels.vbonly .cbtn { padding: 8px 22px; font-size: 13px; }
+
+/* AirTame screen */
+.scr-air {
+  background: #141a28; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+</style>
+</head>
+<body>
+
+<div class="ctrl">
+  <span class="clbl">Sting</span>
+  <div class="cgrp">
+    <button class="seg on" id="b-up" onclick="S('sting','unplugged')">Unplugged</button>
+    <button class="seg"    id="b-pl" onclick="S('sting','plugged')">Plugged</button>
+  </div>
+  <div class="csep"></div>
+  <span class="clbl">Mode</span>
+  <div class="cgrp">
+    <button class="seg on" id="b-jb" onclick="S('mode','jabra')">Jabra BYOD</button>
+    <button class="seg"    id="b-at" onclick="S('mode','airtame')">AirTame BYOD</button>
+  </div>
+  <div class="csep"></div>
+  <span class="clbl">Scenario</span>
+  <div class="cgrp">
+    <button class="seg on" id="b-pa" onclick="S('scenario','paired')">Paired VB+TC</button>
+    <button class="seg"    id="b-vb" onclick="S('scenario','vbonly')">VB Only</button>
+  </div>
+  <span class="spill" id="spill">Sting unplugged · Jabra BYOD · Paired VB+TC</span>
+</div>
+
+<div class="panels paired" id="panels">
+
+  <div class="panel" id="mon-panel">
+    <div class="phead">
+      <span class="ptitle"><i class="ti ti-device-tv"></i>Monitor</span>
+      <div class="ptabs">
+        <button class="ptab on" id="mon-s" onclick="T('mon','screen')">Default Screen</button>
+        <button class="ptab"    id="mon-g" onclick="T('mon','settings')">Settings</button>
+      </div>
+    </div>
+    <div class="panel-body" id="mon-body"></div>
+  </div>
+
+  <div class="panel" id="tc-panel">
+    <div class="phead">
+      <span class="ptitle"><i class="ti ti-device-tablet"></i>Touch Controller</span>
+      <div class="ptabs">
+        <button class="ptab on" id="tc-s" onclick="T('tc','screen')">Default Screen</button>
+        <button class="ptab"    id="tc-g" onclick="T('tc','settings')">Settings</button>
+      </div>
+    </div>
+    <div class="panel-body" id="tc-body"></div>
+  </div>
+
+</div>
+
+<script>
+var sting='unplugged', mode='jabra', scenario='paired';
+var monTab='screen', tcTab='screen';
+var clockTimer=null;
+
+function S(k,v){
+  if(k==='sting'){
+    sting=v;
+    document.getElementById('b-up').className='seg'+(v==='unplugged'?' on':'');
+    document.getElementById('b-pl').className='seg'+(v==='plugged'?' on':'');
+  } else if(k==='mode'){
+    mode=v;
+    document.getElementById('b-jb').className='seg'+(v==='jabra'?' on':'');
+    document.getElementById('b-at').className='seg'+(v==='airtame'?' on':'');
+  } else {
+    scenario=v;
+    document.getElementById('b-pa').className='seg'+(v==='paired'?' on':'');
+    document.getElementById('b-vb').className='seg'+(v==='vbonly'?' on':'');
+  }
+  render();
+}
+
+function T(p,t){
+  if(p==='mon'){
+    monTab=t;
+    document.getElementById('mon-s').className='ptab'+(t==='screen'?' on':'');
+    document.getElementById('mon-g').className='ptab'+(t==='settings'?' on':'');
+  } else {
+    tcTab=t;
+    document.getElementById('tc-s').className='ptab'+(t==='screen'?' on':'');
+    document.getElementById('tc-g').className='ptab'+(t==='settings'?' on':'');
+  }
+  render();
+}
+
+function render(){
+  var plug=sting==='plugged', air=mode==='airtame', pair=scenario==='paired';
+
+  document.getElementById('spill').textContent=
+    (plug?'Sting plugged':'Sting unplugged')+' · '+
+    (air?'AirTame BYOD':'Jabra BYOD')+' · '+
+    (pair?'Paired VB+TC':'VB Only');
+
+  var panels=document.getElementById('panels');
+  panels.className='panels '+(pair?'paired':'vbonly');
+
+  var tcPanel=document.getElementById('tc-panel');
+  tcPanel.style.display=pair?'':'none';
+
+  /* Monitor */
+  document.getElementById('mon-body').innerHTML=
+    monTab==='screen' ? monScreen(plug,air,pair) : monSettings(plug,air,pair);
+
+  /* TC (paired only) */
+  if(pair){
+    document.getElementById('tc-body').innerHTML=
+      tcTab==='screen' ? tcScreen(plug,air) : tcSettings(plug,air);
+  }
+
+  startClock();
+}
+
+function startClock(){
+  if(clockTimer) clearInterval(clockTimer);
+  function tick(){
+    var c=document.getElementById('clk');
+    var d=document.getElementById('cld');
+    if(!c) return;
+    var n=new Date();
+    c.textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+    if(d) d.textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  }
+  tick();
+  clockTimer=setInterval(tick,30000);
+}
+
+/* ── Monitor screen ── */
+function monScreen(plug,air,pair){
+  if(air) return scrAir();
+  if(pair) return scrByodDefault();          /* Paired: monitor shows Default Jabra BYOD */
+  return plug ? scrCableUsbc() : scrCableHdmi(); /* VB Only: monitor shows cable guide */
+}
+
+/* ── TC screen ── */
+function tcScreen(plug,air){
+  /* Sting unplugged → HDMI+USB-C always; Sting plugged → USB-C only always */
+  return plug ? scrCableUsbc() : scrCableHdmi();
+}
+
+/* ── Monitor settings ── */
+function monSettings(plug,air,pair){
+  if(air) return shell(['Management','Devices','Bring Your Own Device'],'Bring Your Own Device',false,statusOnly());
+  var tabs=['Management','Devices','Certificates','Bring Your Own Device'];
+  if(pair){
+    /* Paired: Default screen NOT impacted by Sting — always Default Jabra BYOD */
+    return shell(tabs,'Bring Your Own Device',true,statusWithDefault(
+      'Default Jabra BYOD',
+      ['Default Jabra BYOD','Custom wallpaper from Web Console','Custom wallpaper from Jabra Plus Management']
+    ));
+  } else {
+    /* VB Only: USB-C+HDMI (default) or USB-C (Sting on) */
+    var sel=plug?'USB-C cable instructions':'USB-C and HDMI cable instructions';
+    var opts=plug
+      ?['USB-C cable instructions','Custom wallpaper from Web Console','Custom wallpaper from Jabra Plus Management']
+      :['USB-C and HDMI cable instructions','Custom wallpaper from Web Console','Custom wallpaper from Jabra Plus Management'];
+    return shell(tabs,'Bring Your Own Device',true,statusWithDefault(sel,opts));
+  }
+}
+
+/* ── TC settings ── */
+function tcSettings(plug,air){
+  if(air) return shell(['Management','Devices','Bring Your Own Device'],'Bring Your Own Device',false,statusOnly());
+  var tabs=['Management','Devices','Certificates','Bring Your Own Device'];
+  /* TC in paired: Default screen NOT impacted by Sting — always Default Jabra BYOD */
+  return shell(tabs,'Bring Your Own Device',true,statusWithDefault(
+    'Default Jabra BYOD',
+    ['Default Jabra BYOD','Custom wallpaper from Web Console','Custom wallpaper from Jabra Plus Management']
+  ));
+}
+
+/* ── AppUI shell ── */
+function shell(tabs,activeTab,hasPeripherals,bodyHtml){
+  var navs=[
+    {i:'ti-layout-sidebar-left-collapse',l:'System',a:true},
+    {i:'ti-video',l:'Video',a:false},
+    {i:'ti-volume',l:'Audio',a:false},
+    {i:'ti-network',l:'Network',a:false},
+    {i:'ti-settings',l:'General',a:false},
+    {i:'ti-user',l:'Account',a:false},
+  ];
+  if(hasPeripherals) navs.push({i:'ti-plug',l:'Peripherals',a:false});
+
+  var sb='<div class="aui-sb"><div class="aui-logo">Jabra</div>';
+  navs.forEach(function(n){
+    sb+='<div class="aui-nav'+(n.a?' active':'')+'"><div class="aui-ico"><i class="ti '+n.i+'"></i></div><span>'+n.l+'</span></div>';
+  });
+  sb+='<div class="aui-sp"></div><div class="aui-logout">Log out</div></div>';
+
+  var th='<div class="aui-tabs">';
+  tabs.forEach(function(t){ th+='<div class="aui-tab'+(t===activeTab?' active':'')+'">'+t+'</div>'; });
+  th+='</div>';
+
+  return '<div class="aui">'+sb+'<div class="aui-main"><div class="aui-ttl">System</div>'+th+'<div class="aui-body">'+bodyHtml+'</div></div></div>';
+}
+
+/* ── Status only (AirTame) ── */
+function statusOnly(){
+  return '<div class="srow"><div><div class="sh">Status of Video Meetings</div><div class="ss">Bring Your Own Device not active</div></div>'
+    +'<span class="bdg-g"><i class="ti ti-info-circle"></i>Device not in use</span></div>';
+}
+
+/* ── Status + Default screen ── */
+function statusWithDefault(sel,opts){
+  var h=statusOnly();
+  h+='<div class="div"></div>';
+  h+='<div class="ds-top"><div><div class="sh">Default screen</div><div class="ss">Select the default screen to display on the meeting room monitor.</div></div>';
+  h+='<div class="ds-cur">'+sel+'&nbsp;<i class="ti ti-chevron-up"></i></div></div>';
+  h+='<div class="rlist">';
+  opts.forEach(function(o){ h+='<div class="ri"><span>'+o+'</span><div class="rc'+(o===sel?' sel':'')+'"></div></div>'; });
+  h+='</div>';
+  return h;
+}
+
+/* ── Screen: Default Jabra BYOD ── */
+function scrByodDefault(){
+  return '<div class="dscr"><div class="scr-byod">'
+    +'<div style="font-size:10px;color:white;font-weight:800;letter-spacing:1px;">Jabra</div>'
+    +'<div style="margin-top:7%;">'
+    +'<div id="clk" style="font-size:50px;font-weight:200;color:white;line-height:1;letter-spacing:-2px;"></div>'
+    +'<div id="cld" style="font-size:11px;color:rgba(255,255,255,0.45);margin-top:6px;"></div>'
+    +'<div style="font-size:13px;font-weight:700;color:white;margin-top:14px;">[Room name]</div>'
+    +'</div>'
+    +'<svg style="position:absolute;right:4%;top:8%;width:46%;height:84%;" viewBox="0 0 280 260" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="18" y="55" width="244" height="66" rx="33" fill="#28364c" stroke="#3a4e68" stroke-width="1.5"/>'
+    +'<circle cx="140" cy="88" r="20" fill="#1c2a3e" stroke="#3a4e68" stroke-width="1.5"/>'
+    +'<circle cx="140" cy="88" r="11" fill="#131c2c"/>'
+    +'<circle cx="140" cy="88" r="5" fill="#0a1018"/>'
+    +'<rect x="125" y="120" width="30" height="20" rx="3" fill="#222e44" stroke="#3a4e68" stroke-width="1"/>'
+    +'<rect x="60" y="138" width="160" height="6" rx="3" fill="#222e44" stroke="#3a4e68" stroke-width="1"/>'
+    +'<rect x="68" y="144" width="144" height="86" rx="8" fill="#192032" stroke="#3a4e68" stroke-width="1.5"/>'
+    +'<rect x="76" y="152" width="128" height="70" rx="4" fill="#0e1520"/>'
+    +'</svg>'
+    +'</div></div>';
+}
+
+/* ── Screen: USB-C + HDMI cable guide ── */
+function scrCableHdmi(){
+  return '<div class="dscr"><div class="scr-cable">'
+    +'<div class="sc-left">'
+    +'<div class="c-rm">[Room name]</div>'
+    +'<div class="c-txt">To use the video bar, connect the USB-C cable to your laptop.</div>'
+    +'<div class="c-txt">To share your screen on the meeting room monitor, connect the HDMI cable.</div>'
+    +'</div>'
+    +'<div class="sc-right">'+svgHdmi()+'</div>'
+    +'<div class="c-btns"><button class="cbtn sec">View screen</button><button class="cbtn pri">Settings</button></div>'
+    +'</div></div>';
+}
+
+/* ── Screen: USB-C only cable guide ── */
+function scrCableUsbc(){
+  return '<div class="dscr"><div class="scr-cable">'
+    +'<div class="sc-left">'
+    +'<div class="c-rm">[Room name]</div>'
+    +'<div class="c-txt">Connect the USB-C cable to your laptop to use the video bar and share your screen on the meeting room monitor.</div>'
+    +'</div>'
+    +'<div class="sc-right">'+svgUsbc()+'</div>'
+    +'<div class="c-btns"><button class="cbtn sec">View screen</button><button class="cbtn pri">Settings</button></div>'
+    +'</div></div>';
+}
+
+/* ── Screen: AirTame ── */
+function scrAir(){
+  return '<div class="dscr"><div class="scr-air">'
+    +'<div style="text-align:center;color:rgba(255,255,255,0.15);">'
+    +'<div style="font-size:28px;font-weight:800;letter-spacing:3px;margin-bottom:6px;">AirTame</div>'
+    +'<div style="font-size:11px;letter-spacing:2px;">CONTENT</div>'
+    +'</div></div></div>';
+}
+
+/* ── SVG: HDMI + USB-C illustration ── */
+function svgHdmi(){
+  return '<svg viewBox="0 0 240 320" width="90%" height="90%" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    /* HDMI body */
+    +'<rect x="52" y="18" width="58" height="34" rx="2" stroke="rgba(255,255,255,0.85)" stroke-width="1.4"/>'
+    +'<polygon points="52,52 42,72 120,72 110,52" stroke="rgba(255,255,255,0.85)" stroke-width="1.4" fill="none"/>'
+    /* HDMI cable */
+    +'<line x1="80" y1="72" x2="80" y2="195" stroke="rgba(255,255,255,0.85)" stroke-width="3"/>'
+    /* USB-C body */
+    +'<rect x="90" y="96" width="46" height="30" rx="10" stroke="rgba(255,255,255,0.85)" stroke-width="1.4"/>'
+    +'<circle cx="113" cy="111" r="4" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>'
+    +'<line x1="113" y1="107" x2="113" y2="103" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>'
+    /* USB-C cable */
+    +'<line x1="113" y1="126" x2="113" y2="210" stroke="rgba(255,255,255,0.85)" stroke-width="3"/>'
+    /* Laptop screen */
+    +'<rect x="138" y="70" width="96" height="68" rx="4" stroke="rgba(255,255,255,0.85)" stroke-width="1.4"/>'
+    /* Laptop base */
+    +'<path d="M128 138 L142 156 L240 156 L240 138" stroke="rgba(255,255,255,0.85)" stroke-width="1.4" fill="none"/>'
+    +'<line x1="150" y1="150" x2="232" y2="150" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>'
+    +'</svg>';
+}
+
+/* ── SVG: USB-C only illustration ── */
+function svgUsbc(){
+  return '<svg viewBox="0 0 240 320" width="90%" height="90%" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    /* USB-C body */
+    +'<rect x="82" y="42" width="52" height="34" rx="11" stroke="rgba(255,255,255,0.85)" stroke-width="1.4"/>'
+    +'<circle cx="108" cy="59" r="5" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>'
+    +'<line x1="108" y1="54" x2="108" y2="49" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>'
+    /* Cable */
+    +'<line x1="108" y1="76" x2="108" y2="210" stroke="rgba(255,255,255,0.85)" stroke-width="3.5"/>'
+    /* Laptop screen */
+    +'<rect x="142" y="80" width="94" height="66" rx="4" stroke="rgba(255,255,255,0.85)" stroke-width="1.4"/>'
+    /* Laptop base */
+    +'<path d="M132 146 L146 162 L242 162 L242 146" stroke="rgba(255,255,255,0.85)" stroke-width="1.4" fill="none"/>'
+    +'<line x1="152" y1="156" x2="234" y2="156" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>'
+    +'</svg>';
+}
+
+render();
+</script>
+</body>
+</html>
